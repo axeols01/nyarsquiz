@@ -358,7 +358,7 @@
                     <!-- ========================================================= -->
                     <div id="question-image-container" class="hidden mb-5">
                         <img id="question-image" src="" alt="Frågebild"
-                            class="w-full max-h-60 object-cover rounded-2xl border border-yellow-500/40 shadow-lg bg-emerald-950/60"
+                            class="w-full max-h-72 object-contain rounded-2xl border border-yellow-500/40 shadow-lg bg-emerald-950/60"
                             onerror="this.parentElement.classList.add('hidden')">
                     </div>
 
@@ -1769,7 +1769,7 @@
             });
             document.getElementById("view-podium").classList.remove("hidden");
             state.activeTab = "podium";
-            triggerFireworksBurst(7);
+            triggerFireworksBurst(12);
         }
 
         function openPodiumForAll() {
@@ -2128,21 +2128,26 @@
 
         const festiveColors = ["#fef08a", "#eab308", "#f8fafc", "#cbd5e1", "#34d399", "#fde047"];
 
-        function createFirework(x, y) {
-            const count = 34;
-            const baseColor = festiveColors[Math.floor(Math.random() * festiveColors.length)];
+        const bigColors = ["#ff2d2d", "#ff2d2d", "#ffd60a", "#ffffff", "#34d399", "#60a5fa", "#f472b6"];
+
+        // big = den tydliga fyrverkeripjäsen som visas framför innehållet
+        function createFirework(x, y, big = false) {
+            const count = big ? 90 : 34;
+            const palette = big ? bigColors : festiveColors;
+            const baseColor = palette[Math.floor(Math.random() * palette.length)];
             for (let i = 0; i < count; i++) {
                 const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-                const speed = 1.5 + Math.random() * 3.5;
+                const speed = big ? 2 + Math.random() * 6 : 1.5 + Math.random() * 3.5;
                 particles.push({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
                     alpha: 1,
-                    decay: 0.014 + Math.random() * 0.015,
+                    decay: big ? 0.008 + Math.random() * 0.008 : 0.014 + Math.random() * 0.015,
+                    big,
                     color: Math.random() > 0.3 ? baseColor : "#ffffff",
-                    size: 1.8 + Math.random() * 2
+                    size: big ? 2.8 + Math.random() * 2.5 : 1.8 + Math.random() * 2
                 });
             }
         }
@@ -2152,7 +2157,8 @@
                 setTimeout(() => {
                     const rx = canvas.width * (0.2 + Math.random() * 0.6);
                     const ry = canvas.height * (0.15 + Math.random() * 0.4);
-                    createFirework(rx, ry);
+                    canvas.style.zIndex = "40";
+                    createFirework(rx, ry, true);
                 }, i * 320);
             }
         }
@@ -2187,6 +2193,9 @@
                 ctx.fill();
                 ctx.restore();
             }
+
+            // Lägg tillbaka fyrverkerierna i bakgrunden när de stora har slocknat
+            if (!particles.some(p => p.big)) canvas.style.zIndex = "0";
 
             requestAnimationFrame(animateFireworks);
         }
